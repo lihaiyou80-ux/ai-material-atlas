@@ -282,8 +282,10 @@ function openDetail(id){
       c.innerHTML=`<div class="scrollbox">${rows.length?rows.map(r=>`<div class="line"><div class="ts">${esc(r[0])}</div><div class="tx">${esc(r[1])}</div></div>`).join(''):'<div class="empty">无识别内容（该素材尚未完成前 30s 抽帧/口播识别）</div>'}</div>`;
     } else if(t==='seg')c.innerHTML=x.segments.map(s=>`<div class="seg"><span class="sn">${esc(s.name)}</span><span class="sr">${s.start}-${s.end}s</span><div class="st">${esc(s.text)}</div></div>`).join('');
     else c.innerHTML=`<div class="seg"><div class="st">榜单原始标题：${esc(x.raw_title)}</div></div>
+      <div class="seg"><div class="st">开头画面：${esc(x.visual||'未目视核实，见画面文字与口播')}</div></div>
       <div class="seg"><div class="st">人物：${esc(x.person.join('、')||'未识别')} ｜ 场地：${esc(x.scene.join('、')||'未识别')}</div></div>
-      <div class="seg"><div class="st">卖点：${esc(x.sell.join('、')||'未识别')} ｜ 品类词：${esc(x.cat.join('、')||'—')}</div></div>`;
+      <div class="seg"><div class="st">卖点：${esc(x.sell.join('、')||'未识别')} ｜ 品类词：${esc(x.cat.join('、')||'—')}</div></div>
+      ${x.visual_note?`<div class="seg"><div class="st">判定说明：${esc(x.visual_note)}</div></div>`:''}`;
     $('#copy-prompt').style.display=t==='prompt'?'inline-block':'none';
   };
   show('prompt');
