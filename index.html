@@ -178,7 +178,7 @@ function curItems(){return DATA.items.filter(x=>x.week===CUR.week&&x.industry===
 function bars(el,rows,color){const max=Math.max(...rows.map(r=>r.v),1);
   el.innerHTML=rows.length?rows.map(r=>`<div class="bar-row"><div class="name" title="${esc(r.k)}">${esc(r.k)}</div><div class="bar-track"><div class="bar-fill" data-w="${(r.v/max*100).toFixed(1)}" style="${color?'background:'+color:''}"></div></div><div class="num">${r.v}</div></div>`).join(''):'<div class="empty">暂无数据</div>';
   requestAnimationFrame(()=>el.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w+'%'));}
-function countDim(arr,k){const g={};arr.forEach(x=>(x[k]||[]).forEach(v=>g[v]=(g[v]||0)+1));return Object.entries(g).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v).slice(0,8);}
+function countDim(arr,k){const g={};arr.forEach(x=>{(x[k]||[]).forEach(v=>{g[v]=(g[v]||0)+1})});return Object.entries(g).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v).slice(0,8);}
 function init(){
   const m=DATA.meta;
   $('#s-week').innerHTML=m.weeks.map(w=>`<option value="${w}">${w}</option>`).join('');
@@ -283,6 +283,7 @@ function openDetail(id){
     } else if(t==='seg')c.innerHTML=x.segments.map(s=>`<div class="seg"><span class="sn">${esc(s.name)}</span><span class="sr">${s.start}-${s.end}s</span><div class="st">${esc(s.text)}</div></div>`).join('');
     else c.innerHTML=`<div class="seg"><div class="st">榜单原始标题：${esc(x.raw_title)}</div></div>
       <div class="seg"><div class="st">开头画面：${esc(x.visual||'未目视核实，见画面文字与口播')}</div></div>
+      <div class="seg"><div class="st">判定口径：第一个场景 0-${x.scene_end||15}s 用于判断人物/场地/卖点；分析、截屏与提示词覆盖完整开头 15s。</div></div>
       <div class="seg"><div class="st">人物：${esc(x.person.join('、')||'未识别')} ｜ 场地：${esc(x.scene.join('、')||'未识别')}</div></div>
       <div class="seg"><div class="st">卖点：${esc(x.sell.join('、')||'未识别')} ｜ 品类词：${esc(x.cat.join('、')||'—')}</div></div>
       ${x.visual_note?`<div class="seg"><div class="st">判定说明：${esc(x.visual_note)}</div></div>`:''}`;
