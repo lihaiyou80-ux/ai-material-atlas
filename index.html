@@ -234,7 +234,7 @@ function applyFilter(){
     if(fe&&!x.sell.includes(fe))return false;if(fd&&!x.deep)return false;
     if(!q)return true;
     return [x.title,x.raw_title,x.desc,x.author,x.id,x.hook_type,x.person.join(' '),x.scene.join(' '),
-      x.sell.join(' '),x.ocr.map(o=>o[1]).join(' '),x.asr.map(a=>a.text).join(' ')].join(' ').toLowerCase().includes(q);
+      x.sell.join(' '),(x.plot||''),x.ocr.map(o=>o[1]).join(' '),x.asr.map(a=>a.text).join(' ')].join(' ').toLowerCase().includes(q);
   });
   const key=sort==='duration'?'duration':['like','fav','share'].includes(sort)?sort:null;
   if(key)list.sort((a,b)=>sort==='duration'?b.duration-a.duration:b.stats[key]-a.stats[key]);else list.sort((a,b)=>a.rank-b.rank);
@@ -244,7 +244,7 @@ function applyFilter(){
     <img class="thumb" src="${esc(x.sheet)}" loading="lazy" onerror="this.style.opacity=.12">
     <div class="body"><div class="rk">#${x.rank} · ${CUR.ind} · ${x.duration||'—'}s · ${esc(x.author||'—')}</div>
     <h3>${esc(x.title)}</h3>
-    <div class="badges"><span class="badge hl">${esc(x.hook_type)}</span>${x.person.slice(0,1).map(v=>`<span class="badge">${esc(v)}</span>`).join('')}${x.scene.slice(0,1).map(v=>`<span class="badge">${esc(v)}</span>`).join('')}${x.sell.slice(0,1).map(v=>`<span class="badge">${esc(v)}</span>`).join('')}${x.deep?'<span class="badge">前30s已解析</span>':''}</div>
+    <div class="badges"><span class="badge hl">${esc(x.hook_type)}</span>${x.plot?`<span class="badge">${esc(x.plot)}</span>`:''}${x.person.slice(0,1).map(v=>`<span class="badge">${esc(v)}</span>`).join('')}${x.scene.slice(0,1).map(v=>`<span class="badge">${esc(v)}</span>`).join('')}${x.sell.slice(0,1).map(v=>`<span class="badge">${esc(v)}</span>`).join('')}${x.deep?'<span class="badge">前30s已解析</span>':''}</div>
     <div class="metrics"><span>赞 <b>${fmt(x.stats.like)}</b></span><span>藏 <b>${fmt(x.stats.fav)}</b></span><span>享 <b>${fmt(x.stats.share)}</b></span></div>
     <div class="prompt-hint">▸ 点击拿 AI 生成提示词（开头 15s）</div></div></div>`).join('');
   $('#grid').querySelectorAll('.card').forEach(c=>c.onclick=()=>openDetail(c.dataset.id));
@@ -283,7 +283,8 @@ function openDetail(id){
     } else if(t==='seg')c.innerHTML=x.segments.map(s=>`<div class="seg"><span class="sn">${esc(s.name)}</span><span class="sr">${s.start}-${s.end}s</span><div class="st">${esc(s.text)}</div></div>`).join('');
     else c.innerHTML=`<div class="seg"><div class="st">榜单原始标题：${esc(x.raw_title)}</div></div>
       <div class="seg"><div class="st">开头画面：${esc(x.visual||'未目视核实，见画面文字与口播')}</div></div>
-      <div class="seg"><div class="st">判定口径：第一个场景 0-${x.scene_end||15}s 用于判断人物/场地/卖点；分析、截屏与提示词覆盖完整开头 15s。</div></div>
+      <div class="seg"><div class="st">判定口径：第一个场景 0-${x.scene_end||15}s 用于判断人物/场地/卖点/剧情；分析、截屏与提示词覆盖完整开头 15s。</div></div>
+      <div class="seg"><div class="st">剧情套路：${esc(x.plot||'未归纳到明确剧情')} ｜ 画面依据：${esc(x.visual_src||'未核实')}</div></div>
       <div class="seg"><div class="st">人物：${esc(x.person.join('、')||'未识别')} ｜ 场地：${esc(x.scene.join('、')||'未识别')}</div></div>
       <div class="seg"><div class="st">卖点：${esc(x.sell.join('、')||'未识别')} ｜ 品类词：${esc(x.cat.join('、')||'—')}</div></div>
       ${x.visual_note?`<div class="seg"><div class="st">判定说明：${esc(x.visual_note)}</div></div>`:''}`;
